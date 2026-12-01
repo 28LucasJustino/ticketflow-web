@@ -1,0 +1,377 @@
+<div class="min-h-screen bg-cream-paper text-charcoal flex flex-col">
+  <!-- Minimal Editorial Top Navigation Bar -->
+  <header class="border-b border-border-mist bg-cream-paper">
+    <div
+      class="max-w-[1200px] mx-auto px-4 sm:px-6 h-[72px] flex items-center justify-between gap-4"
+    >
+      <!-- Left: Brand Wordmark -->
+      <button
+        type="button"
+        (click)="openTicketsTab('ALL')"
+        class="inline-flex items-center gap-2.5 cursor-pointer bg-transparent border-0 p-0 text-left"
+      >
+        <span
+          class="w-8 h-8 rounded-[9px] bg-forest-ink text-cream-paper inline-flex items-center justify-center shrink-0"
+          aria-hidden="true"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M3 4.5h10M3 8h6.5M3 11.5h4"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+            <circle cx="12" cy="11.5" r="1.6" fill="#b1dbb8" />
+          </svg>
+        </span>
+        <span class="flex items-baseline gap-2">
+          <span
+            class="font-serif-editorial text-[26px] leading-none tracking-[-0.02em] text-forest-ink"
+          >
+            TicketFlow
+          </span>
+          <span
+            class="hidden sm:inline-block rounded-full bg-keylime-wash text-forest-ink px-2.5 py-0.5 text-[11px] font-medium"
+          >
+            Suporte TI
+          </span>
+        </span>
+      </button>
+
+      <!-- Center: Minimal Navigation Links (7px radius per Ease Health spec) -->
+      <nav class="hidden md:flex items-center gap-1" aria-label="Navegação principal">
+        <button
+          type="button"
+          (click)="openTicketsTab('ALL')"
+          class="rounded-[7px] px-3.5 py-2 text-[14px] transition-colors cursor-pointer"
+          [class]="
+            activeTab() === 'TICKETS' && store.statusFilter() !== 'ON_HOLD'
+              ? 'bg-keylime-wash text-forest-ink font-medium'
+              : 'text-charcoal hover:bg-keylime-wash/60'
+          "
+        >
+          Central de Chamados
+        </button>
+
+        <button
+          type="button"
+          (click)="openTicketsTab('ON_HOLD')"
+          class="rounded-[7px] px-3.5 py-2 text-[14px] transition-colors cursor-pointer inline-flex items-center gap-2"
+          [class]="
+            activeTab() === 'TICKETS' && store.statusFilter() === 'ON_HOLD'
+              ? 'bg-slate-hush/75 text-forest-ink font-medium'
+              : 'text-charcoal hover:bg-keylime-wash/60'
+          "
+        >
+          <span>Em espera</span>
+          <span
+            class="rounded-full bg-slate-hush text-forest-ink px-2 py-0.5 text-[11px] tabular-nums"
+          >
+            {{ store.metrics().onHold }}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          (click)="openAgentsTab()"
+          class="rounded-[7px] px-3.5 py-2 text-[14px] transition-colors cursor-pointer inline-flex items-center gap-2"
+          [class]="
+            activeTab() === 'AGENTS'
+              ? 'bg-keylime-wash text-forest-ink font-medium'
+              : 'text-charcoal hover:bg-keylime-wash/60'
+          "
+        >
+          <span>Atendentes</span>
+          <span
+            class="rounded-full bg-mint-veil text-forest-ink px-2 py-0.5 text-[11px] tabular-nums"
+          >
+            {{ store.agents().length }}
+          </span>
+        </button>
+      </nav>
+
+      <!-- Right: Primary Forest CTA -->
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          (click)="showNewTicketModal.set(true)"
+          class="btn-forest text-[13.5px] py-2.5 px-4 sm:px-5"
+        >
+          <span>Abrir chamado</span>
+          <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M8 3.5v9M3.5 8h9"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile nav tabs -->
+    <div class="md:hidden border-t border-border-mist px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
+      <button
+        type="button"
+        (click)="openTicketsTab('ALL')"
+        class="rounded-[7px] px-3 py-1.5 text-[13px] whitespace-nowrap cursor-pointer"
+        [class]="
+          activeTab() === 'TICKETS' && store.statusFilter() !== 'ON_HOLD'
+            ? 'bg-keylime-wash text-forest-ink font-medium'
+            : 'text-charcoal'
+        "
+      >
+        Chamados ({{ store.metrics().total }})
+      </button>
+      <button
+        type="button"
+        (click)="openTicketsTab('ON_HOLD')"
+        class="rounded-[7px] px-3 py-1.5 text-[13px] whitespace-nowrap cursor-pointer"
+        [class]="
+          activeTab() === 'TICKETS' && store.statusFilter() === 'ON_HOLD'
+            ? 'bg-slate-hush text-forest-ink font-medium'
+            : 'text-charcoal'
+        "
+      >
+        Em espera ({{ store.metrics().onHold }})
+      </button>
+      <button
+        type="button"
+        (click)="openAgentsTab()"
+        class="rounded-[7px] px-3 py-1.5 text-[13px] whitespace-nowrap cursor-pointer"
+        [class]="
+          activeTab() === 'AGENTS'
+            ? 'bg-keylime-wash text-forest-ink font-medium'
+            : 'text-charcoal'
+        "
+      >
+        Atendentes ({{ store.agents().length }})
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container (max-width 1200px) -->
+  <main class="flex-1 max-w-[1200px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    @if (activeTab() === 'TICKETS') {
+      <!-- Top Operational Strip: Keylime Left + Sage Mist Right -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5" aria-label="Resumo operacional de TI">
+        <!-- Left Panel: Keylime Wash -->
+        <div
+          class="lg:col-span-8 bg-keylime-wash rounded-[14px] p-6 sm:p-8 flex flex-col justify-between gap-5"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="max-w-[540px]">
+              <p class="eyebrow-label mb-2">ATENDIMENTO DE TI · MESA DE SERVIÇO</p>
+              <h1
+                class="font-serif-editorial text-[38px] sm:text-[48px] leading-[1.08] tracking-[-0.025em] text-forest-ink m-0 mb-2"
+              >
+                Central de Chamados
+              </h1>
+              <p class="text-[14px] text-charcoal/80 m-0">
+                Acompanhe a fila de suporte, coloque solicitações em espera com motivo registrado, atribua atendentes e responda diretamente no chamado selecionado.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive KPI Filter Pills -->
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              (click)="openTicketsTab('OPEN')"
+              class="pill-badge bg-cream-paper text-forest-ink hover:bg-mint-veil transition-colors cursor-pointer tabular-nums"
+            >
+              <span class="font-semibold">{{ store.metrics().open }}</span>
+              <span>Abertos</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="openTicketsTab('IN_PROGRESS')"
+              class="pill-badge bg-cream-paper text-forest-ink hover:bg-mint-veil transition-colors cursor-pointer tabular-nums"
+            >
+              <span class="font-semibold">{{ store.metrics().inProgress }}</span>
+              <span>Em atendimento</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="openTicketsTab('ON_HOLD')"
+              class="pill-badge bg-slate-hush text-forest-ink hover:bg-slate-hush/80 transition-colors cursor-pointer tabular-nums"
+            >
+              <span class="font-semibold">{{ store.metrics().onHold }}</span>
+              <span>Em espera</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="openTicketsTab('RESOLVED')"
+              class="pill-badge bg-cream-paper text-forest-ink hover:bg-mint-veil transition-colors cursor-pointer tabular-nums"
+            >
+              <span class="font-semibold">{{ store.metrics().resolved }}</span>
+              <span>Resolvidos</span>
+            </button>
+
+            @if (store.metrics().unassigned > 0) {
+              <button
+                type="button"
+                (click)="openUnassignedQueue()"
+                class="pill-badge bg-mint-veil text-forest-ink hover:bg-sage-mist transition-colors cursor-pointer tabular-nums"
+              >
+                <span class="font-semibold">{{ store.metrics().unassigned }}</span>
+                <span>Sem atendente</span>
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Right Panel: Sage Mist Active Operator Switcher -->
+        <div
+          class="lg:col-span-4 bg-sage-mist rounded-[14px] p-6 sm:p-7 flex flex-col justify-between gap-4"
+        >
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="eyebrow-label m-0">OPERADOR EM TESTE</p>
+              <button
+                type="button"
+                (click)="openAgentsTab()"
+                class="text-[12px] text-forest-ink underline underline-offset-4 cursor-pointer hover:text-forest-shadow"
+              >
+                Gerenciar equipe
+              </button>
+            </div>
+
+            <div class="flex items-center gap-3">
+              @if (store.actorMode() === 'AGENT') {
+                <span
+                  class="w-10 h-10 rounded-full bg-forest-ink text-cream-paper text-[13px] font-semibold inline-flex items-center justify-center shrink-0"
+                >
+                  {{ store.activeAgent().initials }}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-[15px] font-medium text-forest-ink truncate">
+                    {{ store.activeAgent().name }}
+                  </div>
+                  <div class="text-[12px] text-forest-ink/80 truncate">
+                    {{ store.activeAgent().specialty }}
+                  </div>
+                </div>
+              } @else {
+                <span
+                  class="w-10 h-10 rounded-full bg-cream-paper text-forest-ink text-[13px] font-semibold inline-flex items-center justify-center shrink-0"
+                >
+                  SO
+                </span>
+                <div class="min-w-0">
+                  <div class="text-[15px] font-medium text-forest-ink truncate">
+                    Modo Solicitante
+                  </div>
+                  <div class="text-[12px] text-forest-ink/80 truncate">
+                    Testando resposta ao atendente
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div>
+              <label for="persona-switcher" class="sr-only">Trocar operador de teste</label>
+              <select
+                id="persona-switcher"
+                [ngModel]="
+                  store.actorMode() === 'REQUESTER' ? 'REQUESTER' : store.activeAgentId()
+                "
+                (ngModelChange)="onPersonaSelect($event)"
+                class="field-input py-2 px-3 text-[13px]"
+              >
+                <optgroup label="Atendentes de TI (teste)">
+                  @for (agent of store.agents(); track agent.id) {
+                    <option [value]="agent.id">
+                      Atendente: {{ agent.name }}
+                    </option>
+                  }
+                </optgroup>
+                <optgroup label="Simular cliente interno">
+                  <option value="REQUESTER">Solicitante (responder ao atendente)</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-forest-ink/15 text-[12px]">
+            <span class="text-forest-ink/80">Alterações salvas localmente</span>
+            <button
+              type="button"
+              (click)="resetDemo()"
+              class="text-forest-ink underline underline-offset-4 cursor-pointer hover:text-forest-shadow"
+            >
+              Restaurar teste
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Master-Detail Service Desk Workspace -->
+      <section
+        class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"
+        aria-label="Área de trabalho de chamados"
+      >
+        <!-- Left Column: Ticket Queue -->
+        <div
+          class="lg:col-span-5"
+          [class.hidden]="mobileShowDetail()"
+          [class.lg:block]="mobileShowDetail()"
+        >
+          <app-ticket-list (ticketSelected)="onTicketSelected()" />
+        </div>
+
+        <!-- Right Column: Selected Ticket Detail inside Slate Hush -->
+        <div
+          class="lg:col-span-7"
+          [class.hidden]="!mobileShowDetail()"
+          [class.lg:block]="!mobileShowDetail()"
+        >
+          <app-ticket-detail
+            (backToList)="mobileShowDetail.set(false)"
+            (notify)="showToast($event)"
+          />
+        </div>
+      </section>
+    } @else {
+      <!-- Agents Roster & Add Test Agent Panel -->
+      <app-agents-panel
+        (openAgentTickets)="openTicketsTab()"
+        (notify)="showToast($event)"
+      />
+    }
+  </main>
+
+  <!-- Minimal Botanical Footer -->
+  <footer class="border-t border-border-mist mt-8">
+    <div
+      class="max-w-[1200px] mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-charcoal/65"
+    >
+      <span>TicketFlow · Central de Atendimento de TI</span>
+      <span>Protótipo interativo com atendentes teste e persistência local</span>
+    </div>
+  </footer>
+
+  <!-- New Ticket Modal -->
+  @if (showNewTicketModal()) {
+    <app-new-ticket-modal
+      (close)="showNewTicketModal.set(false)"
+      (created)="onTicketCreated($event)"
+    />
+  }
+
+  <!-- Flat Forest Ink Toast Feedback -->
+  @if (toastMessage(); as msg) {
+    <div
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-5 right-5 z-50 rounded-[14px] bg-forest-ink text-cream-paper px-5 py-3 text-[13.5px] flex items-center gap-2.5 animate-panel"
+    >
+      <span class="w-2 h-2 rounded-full bg-sage-mist shrink-0" aria-hidden="true"></span>
+      <span>{{ msg }}</span>
+    </div>
+  }
+</div>
